@@ -1,0 +1,130 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+const API_URL = 'http://localhost:8080/api';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ApiService {
+  constructor(private http: HttpClient) {}
+
+  // Auth
+  login(username: string, password: string): Observable<any> {
+    return this.http.post(`${API_URL}/auth/login`, { username, password });
+  }
+
+  // Sites
+  getSites(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/sites`);
+  }
+  createSite(site: any): Observable<any> {
+    return this.http.post(`${API_URL}/sites`, site);
+  }
+  deleteSite(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/sites/${id}`);
+  }
+
+  // Trucks
+  getTrucks(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/trucks`);
+  }
+  createTruck(truck: any): Observable<any> {
+    return this.http.post(`${API_URL}/trucks`, truck);
+  }
+  deleteTruck(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/trucks/${id}`);
+  }
+
+  // Drivers
+  getDrivers(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/drivers`);
+  }
+  createDriver(driver: any): Observable<any> {
+    return this.http.post(`${API_URL}/drivers`, driver);
+  }
+  deleteDriver(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/drivers/${id}`);
+  }
+
+  // Queue
+  getQueue(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/queue`);
+  }
+  addToQueue(queue: any): Observable<any> {
+    return this.http.post(`${API_URL}/queue`, queue);
+  }
+  removeFromQueue(truckRegistration: string): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/queue/${truckRegistration}`);
+  }
+
+  // Allocated
+  getAllocated(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/allocated`);
+  }
+  createAllocation(allocation: any): Observable<any> {
+    return this.http.post(`${API_URL}/allocated`, allocation);
+  }
+  updateAllocation(id: number, allocation: any): Observable<any> {
+    return this.http.put(`${API_URL}/allocated/${id}`, allocation);
+  }
+  deleteAllocation(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/allocated/${id}`);
+  }
+  getBySite(siteName: string): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/allocated/site/${siteName}`);
+  }
+  getByStatus(status: string): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/allocated/status/${status}`);
+  }
+  getAllocatedByDateRange(startDate: string, endDate: string): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/allocated/daterange?startDate=${startDate}&endDate=${endDate}`);
+  }
+
+  // Completed
+  getCompleted(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/completed`);
+  }
+  createCompletedJob(job: any): Observable<any> {
+    return this.http.post(`${API_URL}/completed`, job);
+  }
+  getCompletedBySite(siteName: string): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/completed/site/${siteName}`);
+  }
+  getCompletedByDate(date: string): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/completed/date/${date}`);
+  }
+  getCompletedByDateRange(startDate: string, endDate: string): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/completed/daterange?startDate=${startDate}&endDate=${endDate}`);
+  }
+  getCompletedByTruck(truckRegistration: string): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/completed/truck/${truckRegistration}`);
+  }
+  getMaxTripNumber(truckRegistration: string): Observable<number> {
+    return this.http.get<number>(`${API_URL}/completed/truck/${truckRegistration}/maxtrip`);
+  }
+
+  // Metrics
+  getMetrics(date: string): Observable<any> {
+    return this.http.get<any>(`${API_URL}/metrics/${date}`);
+  }
+  saveMetrics(metrics: any): Observable<any> {
+    return this.http.post(`${API_URL}/metrics`, metrics);
+  }
+
+  // Users
+  getUsers(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/users`);
+  }
+  createUser(user: any): Observable<any> {
+    return this.http.post(`${API_URL}/users`, user);
+  }
+  updateUser(id: number, user: any): Observable<any> {
+    return this.http.put(`${API_URL}/users/${id}`, user);
+  }
+  deleteUser(id: number): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/users/${id}`);
+  }
+}
+

@@ -1,0 +1,192 @@
+<div class="section-header">
+  <h2><i class="fas fa-chart-bar"></i> Advanced Analytics & Reports</h2>
+  <div class="header-actions">
+    <button (click)="loadData()" class="btn-secondary">
+      <i class="fas fa-sync-alt"></i>
+      Refresh
+    </button>
+    <button (click)="generatePDF()" class="btn-primary">
+      <i class="fas fa-file-pdf"></i>
+      Generate Full Report
+    </button>
+  </div>
+</div>
+
+<!-- Date Range Filter -->
+<div class="card">
+  <h3><i class="fas fa-calendar-alt"></i> Date Range Filter</h3>
+  <div class="filter-grid">
+    <div class="form-group">
+      <label>
+        <input type="radio" name="dateFilter" [(ngModel)]="useSingleDate" [value]="true" (change)="onDateFilterChange()">
+        Single Date
+      </label>
+      <input type="date" [(ngModel)]="selectedDate" [disabled]="!useSingleDate" (change)="onDateFilterChange()" *ngIf="useSingleDate">
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="radio" name="dateFilter" [(ngModel)]="useDateRange" [value]="true" (change)="onDateFilterChange()">
+        Date Range
+      </label>
+      <div style="display: flex; gap: 10px;" *ngIf="useDateRange">
+        <input type="date" [(ngModel)]="startDate" (change)="onDateFilterChange()" placeholder="Start Date">
+        <input type="date" [(ngModel)]="endDate" (change)="onDateFilterChange()" placeholder="End Date">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="radio" name="dateFilter" [(ngModel)]="useSingleDate" [value]="false" (change)="clearDateFilter()">
+        All Data
+      </label>
+    </div>
+    <div class="form-group" style="display: flex; gap: 10px; align-items: flex-end;">
+      <button (click)="applyDateFilter()" class="btn-primary" *ngIf="useSingleDate || useDateRange">
+        <i class="fas fa-filter"></i> Apply Filter
+      </button>
+      <button (click)="clearDateFilter()" class="btn-outline" *ngIf="useSingleDate || useDateRange">
+        <i class="fas fa-times"></i> Clear
+      </button>
+      <button (click)="setToday()" class="btn-secondary">
+        <i class="fas fa-calendar-day"></i> Today
+      </button>
+      <button (click)="setLast7Days()" class="btn-secondary">
+        <i class="fas fa-calendar-week"></i> Last 7 Days
+      </button>
+      <button (click)="setLast30Days()" class="btn-secondary">
+        <i class="fas fa-calendar"></i> Last 30 Days
+      </button>
+    </div>
+  </div>
+  <div *ngIf="useSingleDate && selectedDate" class="info-badge" style="margin-top: 10px;">
+    <i class="fas fa-info-circle"></i> Showing data for: {{ selectedDate | date:'fullDate' }}
+  </div>
+  <div *ngIf="useDateRange && startDate && endDate" class="info-badge" style="margin-top: 10px;">
+    <i class="fas fa-info-circle"></i> Showing data from {{ startDate | date:'shortDate' }} to {{ endDate | date:'shortDate' }}
+  </div>
+</div>
+
+<div class="card">
+  <h3><i class="fas fa-tachometer-alt"></i> Performance Metrics</h3>
+  <div class="metrics-grid" *ngIf="metrics">
+    <div class="metric-card">
+      <div class="metric-value">{{ metrics.trucksProcessed || 0 }}</div>
+      <div class="metric-label">Total Trucks</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">{{ metrics.concreteAllocated || 0 }} m³</div>
+      <div class="metric-label">Concrete Volume</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">{{ getAvgWaitTime() }}</div>
+      <div class="metric-label">Avg Processing Time</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">{{ getEfficiency() }}%</div>
+      <div class="metric-label">Efficiency Rate</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Grid -->
+<div class="charts-grid">
+  <!-- Daily Allocation Trend Chart -->
+  <div class="card chart-card">
+    <div class="card-header">
+      <h3><i class="fas fa-chart-line"></i> Daily Allocation Trend</h3>
+      <span class="badge info">Number of Trucks</span>
+    </div>
+    <div class="chart-container">
+      <canvas #allocationChart></canvas>
+    </div>
+  </div>
+
+  <!-- Grade Distribution Chart -->
+  <div class="card chart-card">
+    <div class="card-header">
+      <h3><i class="fas fa-chart-pie"></i> Concrete Grade Distribution</h3>
+    </div>
+    <div class="chart-container">
+      <canvas #gradeChart></canvas>
+    </div>
+  </div>
+
+  <!-- Site Performance Chart -->
+  <div class="card chart-card">
+    <div class="card-header">
+      <h3><i class="fas fa-chart-bar"></i> Site Performance</h3>
+    </div>
+    <div class="chart-container">
+      <canvas #siteChart></canvas>
+    </div>
+  </div>
+
+  <!-- Hourly Distribution Chart -->
+  <div class="card chart-card">
+    <div class="card-header">
+      <h3><i class="fas fa-clock"></i> Hourly Allocation Pattern</h3>
+    </div>
+    <div class="chart-container">
+      <canvas #hourlyChart></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Daily Activities Table -->
+<div class="card" *ngIf="useSingleDate && selectedDate">
+  <h3><i class="fas fa-list"></i> Daily Activities - {{ selectedDate | date:'fullDate' }}</h3>
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Type</th>
+          <th>Truck</th>
+          <th>Driver</th>
+          <th>Site</th>
+          <th>Grade</th>
+          <th>Amount (m³)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let activity of dailyActivities">
+          <td>{{ activity.time | date:'short' }}</td>
+          <td>
+            <span class="badge" [ngClass]="activity.type === 'Allocated' ? 'info' : 'success'">
+              {{ activity.type }}
+            </span>
+          </td>
+          <td>{{ activity.truckRegistration }}</td>
+          <td>{{ activity.driverName }}</td>
+          <td>{{ activity.siteName }}</td>
+          <td>{{ activity.concreteGrade }}</td>
+          <td>{{ activity.concreteAmount }}</td>
+          <td>
+            <span class="badge" [ngClass]="activity.status === 'completed' ? 'success' : 'warning'">
+              {{ activity.status }}
+            </span>
+          </td>
+        </tr>
+        <tr *ngIf="dailyActivities.length === 0">
+          <td colspan="8" class="text-center">No activities found for this date</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3><i class="fas fa-file-export"></i> Export Reports</h3>
+  <div class="export-grid">
+    <div class="export-option">
+      <h4><i class="fas fa-file-csv"></i> CSV Export</h4>
+      <p>Raw data for analysis in Excel</p>
+      <button (click)="exportCSV()" class="btn-primary">Export CSV</button>
+    </div>
+    <div class="export-option">
+      <h4><i class="fas fa-file-pdf"></i> PDF Report</h4>
+      <p>Formatted report with charts</p>
+      <button (click)="generatePDF()" class="btn-primary">Generate PDF</button>
+    </div>
+  </div>
+</div>

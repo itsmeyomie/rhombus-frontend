@@ -1,0 +1,98 @@
+<div class="section-header">
+  <h2><i class="fas fa-chart-line"></i> Performance Dashboard</h2>
+  <div class="header-actions">
+    <div class="date-display">
+      <i class="fas fa-calendar-alt"></i>
+      <span>{{ currentDate }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card primary">
+    <div class="stat-icon">
+      <i class="fas fa-truck"></i>
+    </div>
+    <div class="stat-info">
+      <h3>{{ trucksProcessed }}</h3>
+      <p>Trucks Processed Today</p>
+    </div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-icon">
+      <i class="fas fa-cube"></i>
+    </div>
+    <div class="stat-info">
+      <h3>{{ concreteAllocated }} m³</h3>
+      <p>Concrete Allocated</p>
+    </div>
+  </div>
+  <div class="stat-card warning">
+    <div class="stat-icon">
+      <i class="fas fa-clock"></i>
+    </div>
+    <div class="stat-info">
+      <h3>{{ avgWaitTime }}</h3>
+      <p>Average Wait Time</p>
+    </div>
+  </div>
+  <div class="stat-card danger">
+    <div class="stat-icon">
+      <i class="fas fa-list-ol"></i>
+    </div>
+    <div class="stat-info">
+      <h3>{{ queueLength }}</h3>
+      <p>In Queue Now</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fas fa-chart-line"></i> Trip Analytics Summary</h3>
+  </div>
+  <div class="analytics-grid">
+    <div class="trip-stat">
+      <div class="trip-value">{{ totalTripsToday }}</div>
+      <div class="trip-label">Total Trips Today</div>
+    </div>
+    <div class="trip-stat">
+      <div class="trip-value">{{ activeTrucks }}</div>
+      <div class="trip-label">Active Trucks</div>
+    </div>
+    <div class="trip-stat">
+      <div class="trip-value">{{ avgTripsPerTruck }}</div>
+      <div class="trip-label">Avg Trips/Truck</div>
+    </div>
+    <div class="trip-stat">
+      <div class="trip-value">0h 0m</div>
+      <div class="trip-label">Avg Turnaround</div>
+    </div>
+  </div>
+</div>
+
+<div class="quick-actions">
+  <h3>Quick Actions</h3>
+  <div class="action-buttons">
+    <a routerLink="/queue" class="action-btn">
+      <i class="fas fa-plus-circle"></i>
+      Register New Truck
+    </a>
+    <a routerLink="/allocated" class="action-btn" *ngIf="auth.isAdmin()">
+      <i class="fas fa-clipboard-list"></i>
+      View Allocations
+    </a>
+    <a routerLink="/completed" class="action-btn">
+      <i class="fas fa-check-double"></i>
+      View Completed Jobs
+    </a>
+    <a routerLink="/registry" class="action-btn" *ngIf="auth.isAdmin()">
+      <i class="fas fa-address-book"></i>
+      Master Registry
+    </a>
+    <a routerLink="/reports" class="action-btn" *ngIf="auth.isAdmin()">
+      <i class="fas fa-download"></i>
+      Export Reports
+    </a>
+  </div>
+</div>

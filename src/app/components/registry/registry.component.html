@@ -1,0 +1,150 @@
+<div class="section-header">
+  <h2><i class="fas fa-address-book"></i> Master Registry</h2>
+</div>
+
+<div class="registration-grid">
+  <!-- Sites -->
+  <div class="registration-card">
+    <h3><i class="fas fa-map-marker-alt"></i> Registered Sites</h3>
+    <form (ngSubmit)="registerSite()" class="form-grid">
+      <div class="form-group">
+        <label>Site Name</label>
+        <input type="text" [(ngModel)]="siteName" name="siteName" required>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" [(ngModel)]="siteLocation" name="siteLocation" required>
+      </div>
+      <div class="form-group">
+        <label>Contact Person</label>
+        <input type="text" [(ngModel)]="siteContact" name="siteContact">
+      </div>
+      <button type="submit" class="btn-primary">
+        <i class="fas fa-save"></i>
+        Register Site
+      </button>
+    </form>
+    <div class="table-container" style="margin-top: 15px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Site Name</th>
+            <th>Location</th>
+            <th>Contact</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let site of sites">
+            <td><strong>{{ site.name }}</strong></td>
+            <td>{{ site.location }}</td>
+            <td>{{ site.contactPerson || '' }}</td>
+            <td>
+              <button class="btn-danger btn-sm" (click)="deleteSite(site.id)">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Trucks -->
+  <div class="registration-card">
+    <h3><i class="fas fa-truck"></i> Registered Trucks</h3>
+    <form (ngSubmit)="registerTruck()" class="form-grid">
+      <div class="form-group">
+        <label>Truck Registration</label>
+        <input type="text" [(ngModel)]="truckReg" name="truckReg" required>
+      </div>
+      <div class="form-group">
+        <label>Capacity (m³)</label>
+        <input type="number" [(ngModel)]="truckCapacity" name="truckCapacity" min="1" step="0.5" required>
+      </div>
+      <div class="form-group">
+        <label>Model</label>
+        <input type="text" [(ngModel)]="truckModel" name="truckModel">
+      </div>
+      <button type="submit" class="btn-primary">
+        <i class="fas fa-save"></i>
+        Register Truck
+      </button>
+    </form>
+    <div class="table-container" style="margin-top: 15px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Registration</th>
+            <th>Capacity</th>
+            <th>Model</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let truck of trucks">
+            <td><strong>{{ truck.registrationNumber }}</strong></td>
+            <td>{{ truck.capacity }} m³</td>
+            <td>{{ truck.model || '' }}</td>
+            <td>{{ truck.status }}</td>
+            <td>
+              <button class="btn-danger btn-sm" (click)="deleteTruck(truck.id)">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Drivers -->
+  <div class="registration-card">
+    <h3><i class="fas fa-user-tie"></i> Registered Drivers</h3>
+    <form (ngSubmit)="registerDriver()" class="form-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" [(ngModel)]="driverName" name="driverName" required>
+      </div>
+      <div class="form-group">
+        <label>License Number</label>
+        <input type="text" [(ngModel)]="driverLicense" name="driverLicense" required>
+      </div>
+      <div class="form-group">
+        <label>Contact Number</label>
+        <input type="text" [(ngModel)]="driverContact" name="driverContact">
+      </div>
+      <button type="submit" class="btn-primary">
+        <i class="fas fa-save"></i>
+        Register Driver
+      </button>
+    </form>
+    <div class="table-container" style="margin-top: 15px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>License</th>
+            <th>Contact</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let driver of drivers">
+            <td><strong>{{ driver.fullName }}</strong></td>
+            <td>{{ driver.licenseNumber }}</td>
+            <td>{{ driver.contactNumber || '' }}</td>
+            <td>{{ driver.status }}</td>
+            <td>
+              <button class="btn-danger btn-sm" (click)="deleteDriver(driver.id)">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

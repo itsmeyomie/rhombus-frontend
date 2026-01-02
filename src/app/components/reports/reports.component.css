@@ -1,0 +1,28 @@
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
+  margin-top: 15px;
+}
+
+.chart-card {
+  min-height: 400px;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+  gap: 25px;
+  margin-bottom: 25px;
+}
+
+@media (max-width: 768px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .chart-container {
+    height: 250px;
+  }
+}
+

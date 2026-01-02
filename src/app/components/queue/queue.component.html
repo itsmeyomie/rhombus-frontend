@@ -1,0 +1,142 @@
+<div class="section-header">
+  <h2><i class="fas fa-truck-loading"></i> Truck Queue Management</h2>
+  <span class="badge">{{ queue.length }} trucks</span>
+</div>
+
+<div class="card">
+  <h3><i class="fas fa-plus-circle"></i> Register New Mixer Truck</h3>
+  <form (ngSubmit)="addToQueue()" class="form-grid">
+    <div class="form-group">
+      <label for="truckReg"><i class="fas fa-id-card"></i> Truck Registration</label>
+      <select id="truckReg" [(ngModel)]="selectedTruck" name="truckReg" required>
+        <option value="">Select Registered Truck</option>
+        <option *ngFor="let truck of trucks" [value]="truck.registrationNumber">
+          {{ truck.registrationNumber }} ({{ truck.capacity }}m³)
+        </option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="driverName"><i class="fas fa-user"></i> Driver's Name</label>
+      <select id="driverName" [(ngModel)]="selectedDriver" name="driverName" required>
+        <option value="">Select Registered Driver</option>
+        <option *ngFor="let driver of drivers" [value]="driver.fullName">
+          {{ driver.fullName }}
+        </option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="mixerCapacity"><i class="fas fa-weight-hanging"></i> Capacity (m³)</label>
+      <input type="number" id="mixerCapacity" [(ngModel)]="capacity" name="capacity" min="1" max="10000" step="0.5" required>
+    </div>
+    <button type="submit" class="btn-primary" [disabled]="loading">
+      <i class="fas fa-truck-moving"></i>
+      Add to Queue
+    </button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3><i class="fas fa-list-ol"></i> Current Queue</h3>
+    <button (click)="loadData()" class="btn-secondary">
+      <i class="fas fa-sync-alt"></i>
+      Refresh
+    </button>
+  </div>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Position</th>
+          <th>Truck Reg</th>
+          <th>Driver</th>
+          <th>Capacity</th>
+          <th>Trip #</th>
+          <th>Turnaround</th>
+          <th>Wait Time</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of queue; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td><strong>{{ item.truckRegistration }}</strong></td>
+          <td>{{ item.driverName }}</td>
+          <td>{{ item.capacity }} m³</td>
+          <td><span class="badge info">{{ item.currentTripNumber || 1 }}</span></td>
+          <td>{{ item.turnaroundTime || '0h 0m' }}</td>
+          <td>{{ getWaitTime(item.timeInQueue) }}</td>
+          <td>
+            <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+              <button *ngIf="auth.isAdmin()" class="btn-primary btn-sm" (click)="openAllocateModal(item)">
+                <i class="fas fa-truck-loading"></i> Allocate
+              </button>
+              <button *ngIf="auth.isAdmin()" class="btn-danger btn-sm" (click)="removeFromQueue(item.truckRegistration)">
+                <i class="fas fa-trash"></i> Remove
+              </button>
+              <span *ngIf="!auth.isAdmin()" class="badge">Waiting</span>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="queue.length === 0">
+          <td colspan="8" style="text-align: center; padding: 20px; color: var(--gray);">
+            No trucks in queue
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Allocation Modal -->
+<div class="modal" [class.show]="showAllocateModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3><i class="fas fa-truck-loading"></i> Allocate Truck</h3>
+      <button class="modal-close" (click)="closeAllocateModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-form" *ngIf="selectedQueueItem">
+      <div class="form-group">
+        <label>Truck Registration</label>
+        <input type="text" [value]="selectedQueueItem.truckRegistration" readonly>
+      </div>
+      <div class="form-group">
+        <label>Driver Name</label>
+        <input type="text" [value]="selectedQueueItem.driverName" readonly>
+      </div>
+      <div class="form-group">
+        <label>Trip Number</label>
+        <input type="text" [value]="'Trip #' + (selectedQueueItem.currentTripNumber || 1)" readonly>
+        <small style="color: var(--gray); font-size: 0.85em;">
+          <i class="fas fa-info-circle"></i> Trip number increments automatically based on previous completed trips
+        </small>
+      </div>
+      <div class="form-group">
+        <label>Site Location <span style="color: var(--danger);">*</span></label>
+        <select [(ngModel)]="allocateSite" required>
+          <option value="">Select Site</option>
+          <option *ngFor="let site of sites" [value]="site.name">{{ site.name }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Concrete Amount (m³) <span style="color: var(--danger);">*</span></label>
+        <input type="number" [(ngModel)]="allocateAmount" min="1" max="10000" step="0.5" required>
+      </div>
+      <div class="form-group">
+        <label>Concrete Grade <span style="color: var(--danger);">*</span></label>
+        <select [(ngModel)]="allocateGrade" required>
+          <option *ngFor="let grade of concreteGrades" [value]="grade">{{ grade }}</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" (click)="closeAllocateModal()" [disabled]="loading">Cancel</button>
+        <button type="button" class="btn-primary" (click)="allocateTruck()" [disabled]="loading">
+          <span *ngIf="!loading">Confirm Allocation</span>
+          <span *ngIf="loading">Allocating...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

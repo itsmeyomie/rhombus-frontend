@@ -1,0 +1,14 @@
+/* Slicknav CSS - Fixed version without IE hacks */
+.slicknav_menu {
+  display: block;
+}
+
+.slicknav_btn {
+  cursor: pointer;
+}
+
+.slicknav_nav {
+  display: block;
+}
+
+/* Removed IE hack: *zoom: 1; */

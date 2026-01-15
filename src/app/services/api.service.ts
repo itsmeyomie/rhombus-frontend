@@ -2,7 +2,16 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-const API_URL = 'http://localhost:8080/api';
+// Dynamically determine API URL based on current hostname
+function getApiUrl(): string {
+  const hostname = window.location.hostname;
+  const protocol = window.location.protocol;
+  // If running on LAN IP, use LAN IP for backend; otherwise use localhost
+  const backendHost = hostname === '192.168.1.2' ? '192.168.1.2' : 'localhost';
+  return `${protocol}//${backendHost}:8081/api`;
+}
+
+const API_URL = getApiUrl();
 
 @Injectable({
   providedIn: 'root'

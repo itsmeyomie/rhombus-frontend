@@ -113,6 +113,18 @@ export class ApiService {
   getMaxTripNumber(truckRegistration: string): Observable<number> {
     return this.http.get<number>(`${API_URL}/completed/truck/${truckRegistration}/maxtrip`);
   }
+  getTripsPerDriver(date?: string, startDate?: string, endDate?: string): Observable<any[]> {
+    let url = `${API_URL}/completed/driver/trips`;
+    const params: string[] = [];
+    if (date) params.push(`date=${date}`);
+    if (startDate) params.push(`startDate=${startDate}`);
+    if (endDate) params.push(`endDate=${endDate}`);
+    if (params.length > 0) url += '?' + params.join('&');
+    return this.http.get<any[]>(url);
+  }
+  getAllocatedByDate(date: string): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/allocated/date/${date}`);
+  }
 
   // Metrics
   getMetrics(date: string): Observable<any> {

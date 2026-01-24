@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
@@ -13,7 +13,7 @@ import { firstValueFrom } from 'rxjs';
   templateUrl: './queue.component.html',
   styleUrl: './queue.component.css'
 })
-export class QueueComponent implements OnInit {
+export class QueueComponent implements OnInit, OnDestroy {
   queue: any[] = [];
   trucks: any[] = [];
   drivers: any[] = [];
@@ -22,6 +22,7 @@ export class QueueComponent implements OnInit {
   selectedDriver = '';
   capacity = 0;
   loading = false;
+  private refreshInterval: any;
   
   // Allocation modal
   showAllocateModal = false;
@@ -39,6 +40,16 @@ export class QueueComponent implements OnInit {
 
   async ngOnInit() {
     await this.loadData();
+    // Refresh queue data every minute to update turnaround times
+    this.refreshInterval = setInterval(() => {
+      this.loadData();
+    }, 60000);
+  }
+
+  ngOnDestroy() {
+    if (this.refreshInterval) {
+      clearInterval(this.refreshInterval);
+    }
   }
 
   async loadData() {

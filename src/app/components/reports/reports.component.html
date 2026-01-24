@@ -131,6 +131,32 @@
   </div>
 </div>
 
+<!-- Trips Per Driver Table -->
+<div class="card">
+  <h3><i class="fas fa-user-tie"></i> Trips Per Driver</h3>
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Driver Name</th>
+          <th>Number of Trips</th>
+          <th>Total Volume (m³)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let driver of tripsPerDriver">
+          <td><strong>{{ driver.driverName }}</strong></td>
+          <td><span class="badge info">{{ driver.tripCount }}</span></td>
+          <td>{{ driver.totalVolume | number:'1.2-2' }} m³</td>
+        </tr>
+        <tr *ngIf="tripsPerDriver.length === 0">
+          <td colspan="3" class="text-center">No driver data available for selected period</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
 <!-- Daily Activities Table -->
 <div class="card" *ngIf="useSingleDate && selectedDate">
   <h3><i class="fas fa-list"></i> Daily Activities - {{ selectedDate | date:'fullDate' }}</h3>

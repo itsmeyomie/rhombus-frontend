@@ -40,28 +40,31 @@ export class DashboardComponent implements OnInit {
   async loadData() {
     try {
       const today = new Date().toISOString().split('T')[0];
-      const [queue, allocated, completed, metrics] = await Promise.all([
+      // Load only today's data (daily scope by default)
+      const [queue, allocatedToday, completedToday, metrics] = await Promise.all([
         firstValueFrom(this.api.getQueue()),
-        firstValueFrom(this.api.getAllocated()),
-        firstValueFrom(this.api.getCompleted()),
+        firstValueFrom(this.api.getAllocatedByDate(today)).catch(() => []),
+        firstValueFrom(this.api.getCompletedByDate(today)).catch(() => []),
         firstValueFrom(this.api.getMetrics(today)).catch(() => null)
       ]);
 
       this.queueLength = queue.length;
-      this.totalTripsToday = completed.filter((j: any) => 
-        new Date(j.timeCompleted).toISOString().split('T')[0] === today
-      ).length;
+      
+      // Calculate daily metrics (not cumulative)
+      this.totalTripsToday = completedToday.length;
 
-      const activeTruckSet = new Set([
-        ...completed.map((j: any) => j.truckRegistration),
-        ...allocated.map((a: any) => a.truckRegistration)
+      // Count distinct trucks for today only (not cumulative)
+      const todayTruckSet = new Set([
+        ...completedToday.map((j: any) => j.truckRegistration),
+        ...allocatedToday.map((a: any) => a.truckRegistration)
       ]);
-      this.activeTrucks = activeTruckSet.size;
+      this.activeTrucks = todayTruckSet.size;
       this.avgTripsPerTruck = this.activeTrucks > 0 
         ? parseFloat((this.totalTripsToday / this.activeTrucks).toFixed(1))
         : 0;
 
       if (metrics) {
+        // Trucks Processed = distinct trucks allocated today (not trips)
         this.trucksProcessed = metrics.trucksProcessed || 0;
         this.concreteAllocated = metrics.concreteAllocated || 0;
         const avgWait = metrics.waitTimeCount > 0 

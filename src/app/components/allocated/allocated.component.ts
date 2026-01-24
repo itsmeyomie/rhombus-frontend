@@ -76,6 +76,11 @@ export class AllocatedComponent implements OnInit {
       return;
     }
 
+    if (!this.selectedAllocation.concreteGrade) {
+      this.toast.show('Please select a concrete grade', 'error');
+      return;
+    }
+
     try {
       this.selectedAllocation.siteName = this.selectedSite;
       await firstValueFrom(this.api.updateAllocation(this.selectedAllocation.id, this.selectedAllocation));

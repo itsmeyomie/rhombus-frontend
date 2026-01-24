@@ -31,6 +31,7 @@ export class ReportsComponent implements OnInit, AfterViewInit {
   filteredCompleted: any[] = [];
   filteredAllocated: any[] = [];
   dailyActivities: any[] = [];
+  tripsPerDriver: any[] = [];
   chartsInitialized = false;
   
   // Date range filters
@@ -104,6 +105,9 @@ export class ReportsComponent implements OnInit, AfterViewInit {
       } else {
         this.dailyActivities = [];
       }
+      
+      // Load trips per driver data
+      await this.loadTripsPerDriver();
       
       // Initialize charts if not already done, or update if they exist
       setTimeout(() => {
@@ -1024,6 +1028,29 @@ export class ReportsComponent implements OnInit, AfterViewInit {
   getEfficiency(): number {
     if (!this.metrics || this.metrics.trucksProcessed === 0) return 0;
     return Math.round((this.metrics.trucksProcessed / (this.metrics.trucksProcessed + this.allocated.length)) * 100);
+  }
+
+  async loadTripsPerDriver() {
+    try {
+      if (this.useSingleDate && this.selectedDate) {
+        this.tripsPerDriver = await firstValueFrom(
+          this.api.getTripsPerDriver(this.selectedDate)
+        );
+      } else if (this.useDateRange && this.startDate && this.endDate) {
+        this.tripsPerDriver = await firstValueFrom(
+          this.api.getTripsPerDriver(undefined, this.startDate, this.endDate)
+        );
+      } else {
+        // Default to today
+        const today = new Date().toISOString().split('T')[0];
+        this.tripsPerDriver = await firstValueFrom(
+          this.api.getTripsPerDriver(today)
+        );
+      }
+    } catch (error) {
+      console.error('Error loading trips per driver:', error);
+      this.tripsPerDriver = [];
+    }
   }
 
   prepareDailyActivities() {
